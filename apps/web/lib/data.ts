@@ -57,3 +57,24 @@ export const SidebarData: Array<SidebarItem> = [
     sub: [],
   },
 ]
+
+export const ProductDashboardData = [
+  {
+    id: 1,
+    title: "TOTAL LISTINGS",
+    value: "124",
+    subValue: "+12%",
+  },
+  {
+    id: 2,
+    title: "LOW STOCK",
+    value: "8",
+    subValue: "items",
+  },
+  {
+    id: 3,
+    title: "DRAFT ITEMS",
+    value: "14",
+    subValue: "",
+  }
+]

@@ -12,9 +12,9 @@ export default function DashboardLayout({
   return (
     <SidebarProvider>
       <AppSidebar />
-      <main>
+      <main className="flex w-full">
         <SidebarTrigger className="absolute text-muted" />
-        {children}
+        <div className="m-5 flex-1">{children}</div>
       </main>
     </SidebarProvider>
   )

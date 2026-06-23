@@ -1,9 +1,8 @@
 import { Be_Vietnam_Pro, Plus_Jakarta_Sans } from "next/font/google"
 
 import "@workspace/ui/globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@workspace/ui/lib/utils"
-import { TooltipProvider } from "@workspace/ui/components/tooltip"
+import { Providers } from "@/components/providers"
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -33,9 +32,7 @@ export default function RootLayout({
       )}
     >
       <body>
-        <ThemeProvider>
-          <TooltipProvider>{children}</TooltipProvider>
-        </ThemeProvider>
+        <Providers>{children}</Providers>
       </body>
     </html>
   )
