@@ -2,54 +2,62 @@
 
 import {
   createContext,
-  ReactNode,
+  type ReactNode,
   useCallback,
   useContext,
   useEffect,
   useState,
 } from "react"
-import { api } from "./api"
-import { RefreshAccessTokenResponse } from "./types"
+import { useQueryClient } from "@tanstack/react-query"
+import { clearAccessToken, getAccessToken, refreshAccessToken, setAccessToken } from "./api"
+import * as account from "./services/account"
 
 type AuthContextType = {
   accessToken: string | null
   isReady: boolean
-  logout: () => void
+  login: (email: string, password: string) => Promise<void>
+  logout: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextType | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [accessToken, setAccessToken] = useState<string | null>(null)
+  const queryClient = useQueryClient()
+  const [accessToken, setToken] = useState<string | null>(null)
   const [isReady, setIsReady] = useState(false)
 
-  const refresh = useCallback(async () => {
-    try {
-      const response =
-        await api.post<RefreshAccessTokenResponse>("/auth/refresh")
-      setAccessToken(response.data.data.access_token)
-    } catch (error) {
-      console.error(error)
-    } finally {
-      setIsReady(true)
+  // On load, swap the refresh cookie for an access token. In development a
+  // token kept in localStorage is used if the refresh fails.
+  useEffect(() => {
+    let cancelled = false
+    refreshAccessToken()
+      .then((token) => !cancelled && setToken(token))
+      .catch(() => !cancelled && setToken(getAccessToken()))
+      .finally(() => !cancelled && setIsReady(true))
+    return () => {
+      cancelled = true
     }
   }, [])
 
-  useEffect(() => {
-    refresh()
-  }, [refresh])
+  const login = useCallback(async (email: string, password: string) => {
+    const token = await account.login(email, password)
+    setAccessToken(token)
+    setToken(token)
+  }, [])
 
   const logout = useCallback(async () => {
     try {
-      await api.post("/auth/logout")
-      setAccessToken(null)
-    } catch (error) {
-      console.error(error)
+      await account.logout()
+    } catch {
+      // The local session is cleared either way
     }
-  }, [])
+    clearAccessToken()
+    setToken(null)
+    queryClient.clear()
+  }, [queryClient])
 
   return (
-    <AuthContext.Provider value={{ accessToken, isReady, logout }}>
+    <AuthContext.Provider value={{ accessToken, isReady, login, logout }}>
       {children}
     </AuthContext.Provider>
   )

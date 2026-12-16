@@ -1,80 +1,35 @@
-"use client"
-
 import {
-  LucideBox,
+  LucideClipboardList,
   LucideLayoutDashboard,
-  LucideShoppingBag,
+  LucidePackage,
+  LucidePlusCircle,
   LucideUserCircle2,
+  LucideUsers,
 } from "lucide-react"
-import { SidebarItem } from "./types"
 
-export const SidebarData: Array<SidebarItem> = [
+export type NavItem = {
+  title: string
+  href: string
+  icon: typeof LucidePackage
+  /** Match the href exactly instead of as a prefix. */
+  exact?: boolean
+}
+
+export const NAV_SECTIONS: Array<{ label: string; items: NavItem[] }> = [
   {
-    id: 1,
-    title: "Dashboard",
-    icon: LucideLayoutDashboard,
-    href: "/dashboard",
-    sub: [],
-  },
-  {
-    id: 2,
-    title: "Products",
-    icon: LucideBox,
-    href: null,
-    sub: [
-      {
-        id: 2.1,
-        title: "All Products",
-        icon: null,
-        href: "/dashboard/products",
-      },
-      {
-        id: 2.2,
-        title: "Add Product",
-        icon: null,
-        href: "/dashboard/products/add",
-      },
-      {
-        id: 2.3,
-        title: "Categories",
-        icon: null,
-        href: "/dashboard/products/categories",
-      },
+    label: "Shop",
+    items: [
+      { title: "Overview", href: "/dashboard", icon: LucideLayoutDashboard, exact: true },
+      { title: "Orders", href: "/dashboard/orders", icon: LucideClipboardList },
+      { title: "Products", href: "/dashboard/products", icon: LucidePackage, exact: true },
+      { title: "Add product", href: "/dashboard/products/add", icon: LucidePlusCircle },
     ],
   },
   {
-    id: 3,
-    title: "Orders",
-    icon: LucideShoppingBag,
-    href: null,
-    sub: [],
+    label: "People",
+    items: [
+      { title: "Waitlist", href: "/dashboard/waitlist", icon: LucideUsers },
+      { title: "Account", href: "/dashboard/account", icon: LucideUserCircle2 },
+    ],
   },
-  {
-    id: 4,
-    title: "Account",
-    icon: LucideUserCircle2,
-    href: null,
-    sub: [],
-  },
-]
-
-export const ProductDashboardData = [
-  {
-    id: 1,
-    title: "TOTAL LISTINGS",
-    value: "124",
-    subValue: "+12%",
-  },
-  {
-    id: 2,
-    title: "LOW STOCK",
-    value: "8",
-    subValue: "items",
-  },
-  {
-    id: 3,
-    title: "DRAFT ITEMS",
-    value: "14",
-    subValue: "",
-  }
 ]
