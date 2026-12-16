@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Image from "next/image"
 import { useForm } from "react-hook-form"
 import { useRouter } from "next/navigation"
 import { Button } from "@workspace/ui/components/button"
@@ -10,6 +9,7 @@ import { LucideLoader2 } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 import { errorMessage } from "@/lib/api"
 import { Field, PasswordInput } from "@/components/ui-kit"
+import { BrandMark, BrandWordmark } from "@/components/brand"
 
 type LoginForm = {
   email: string
@@ -47,14 +47,8 @@ export default function LoginPage() {
       <aside className="relative hidden overflow-hidden bg-primary text-primary-foreground lg:flex lg:flex-col lg:justify-between lg:p-12">
         <YarnPattern />
         <div className="relative flex items-center gap-3">
-          <Image
-            src="/logo.png"
-            alt=""
-            width={44}
-            height={44}
-            className="size-11 rounded-full bg-primary-foreground object-cover"
-          />
-          <span className="font-heading text-2xl font-semibold">Mekoko</span>
+          <BrandMark priority className="size-11 ring-primary-foreground/20" />
+          <BrandWordmark onDark className="h-8" />
         </div>
         <div className="relative max-w-md">
           <p className="text-xs font-semibold tracking-[0.18em] text-primary-foreground/70 uppercase">
@@ -77,14 +71,8 @@ export default function LoginPage() {
       <main className="flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-sm">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <Image
-              src="/logo.png"
-              alt=""
-              width={40}
-              height={40}
-              className="size-10 rounded-full object-cover"
-            />
-            <span className="font-heading text-xl font-semibold">Mekoko</span>
+            <BrandMark className="size-10" />
+            <BrandWordmark className="h-7" />
           </div>
 
           <h2 className="text-3xl font-semibold">Welcome back</h2>

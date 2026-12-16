@@ -1,122 +1,97 @@
 "use client"
 
-import { SidebarData } from "@/lib/data"
-import { SidebarItem } from "@/lib/types"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { BrandMark, BrandWordmark } from "./brand"
+import { NAV_SECTIONS, type NavItem } from "@/lib/data"
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarSeparator,
+  SidebarRail,
 } from "@workspace/ui/components/sidebar"
-import { ChevronRight } from "lucide-react"
-import Image from "next/image"
-import Link from "next/link"
-import { useState } from "react"
+import { LucideExternalLink } from "lucide-react"
 
-export const AppSidebar = () => {
-  const [openItems, setOpenItems] = useState<Set<number>>(new Set())
+function isActive(pathname: string, item: NavItem) {
+  if (item.exact) return pathname === item.href
+  return pathname === item.href || pathname.startsWith(`${item.href}/`)
+}
 
-  const toggleItem = (id: number) => {
-    setOpenItems((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) {
-        next.delete(id)
-      } else {
-        next.add(id)
-      }
-      return next
-    })
-  }
+/** Products also owns its edit pages (/dashboard/products/<id>) but not /add. */
+function isProductsActive(pathname: string, item: NavItem) {
   return (
-    <Sidebar className="shadow-md" collapsible="icon">
-      <SidebarHeader className="">
-        <Image alt="logo" src="/logo.png" width={100} height={100} />
-        <p className="font-jakarta margin-0 border-0 group-data-[collapsible=icon]:hidden">
-          Handmade Crochet
-        </p>
+    item.href === "/dashboard/products" &&
+    pathname.startsWith("/dashboard/products/") &&
+    !pathname.startsWith("/dashboard/products/add")
+  )
+}
+
+export function AppSidebar() {
+  const pathname = usePathname()
+
+  return (
+    <Sidebar collapsible="icon" variant="sidebar">
+      <SidebarHeader className="px-3 pt-5 pb-4 group-data-[collapsible=icon]:px-2">
+        <Link href="/dashboard" className="flex items-center gap-3">
+          <BrandMark priority className="group-data-[collapsible=icon]:size-8" />
+          <div className="grid gap-0.5 leading-tight group-data-[collapsible=icon]:hidden">
+            <BrandWordmark className="h-6" />
+            <span className="text-xs text-muted-foreground">Handmade crochet · Admin</span>
+          </div>
+        </Link>
       </SidebarHeader>
-      <SidebarContent className="font-vietnam">
-        <SidebarGroup>
-          <SidebarMenu>
-            {SidebarData.map((item: SidebarItem) => (
-              <SidebarMenuItem className="mb-2" key={item.id}>
-                {item.href ? (
-                  <Link href={item.href}>
+
+      <SidebarContent>
+        {NAV_SECTIONS.map((section) => (
+          <SidebarGroup key={section.label}>
+            <SidebarGroupLabel className="text-[0.7rem] tracking-[0.12em] uppercase">
+              {section.label}
+            </SidebarGroupLabel>
+            <SidebarMenu className="gap-0.5">
+              {section.items.map((item) => {
+                const active = isActive(pathname, item) || isProductsActive(pathname, item)
+                return (
+                  <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton
-                      onClick={() => item.sub.length > 0 && toggleItem(item.id)}
-                      className={`${item.sub.length > 0 ? "cursor-pointer" : ""} py-5 font-bold`}
+                      isActive={active}
+                      tooltip={item.title}
+                      render={<Link href={item.href} />}
+                      className="h-9 font-medium data-active:bg-sidebar-accent data-active:text-sidebar-primary data-active:font-semibold"
                     >
-                      {item.icon && <item.icon />}
-                      <span className="group-data-[collapsible=icon]:hidden">
-                        {item.title}
-                      </span>
-                      {item.sub.length > 0 && (
-                        <ChevronRight
-                          className={`ml-auto size-4 transition-transform ${
-                            openItems.has(item.id) ? "rotate-90" : ""
-                          }`}
-                        />
-                      )}
+                      <item.icon />
+                      <span>{item.title}</span>
                     </SidebarMenuButton>
-                  </Link>
-                ) : (
-                  <SidebarMenuButton
-                    onClick={() => item.sub.length > 0 && toggleItem(item.id)}
-                    className={`${item.sub.length > 0 ? "cursor-pointer" : ""} py-5 font-bold`}
-                  >
-                    {item.icon && <item.icon />}
-                    <span className="group-data-[collapsible=icon]:hidden">
-                      {item.title}
-                    </span>
-                    {item.sub.length > 0 && (
-                      <ChevronRight
-                        className={`ml-auto size-4 transition-transform ${
-                          openItems.has(item.id) ? "rotate-90" : ""
-                        }`}
-                      />
-                    )}
-                  </SidebarMenuButton>
-                )}
-                {/*<SidebarMenuAction className="peer-data-[active=true]/menu-button:opacity-100" />*/}
-                {item.sub.length > 0 && openItems.has(item.id) && (
-                  <SidebarMenuSub>
-                    {item.sub.map((subItem) => (
-                      <SidebarMenuItem key={subItem.id}>
-                        {subItem.href && (
-                          <Link href={subItem.href}>
-                            <SidebarMenuButton>
-                              <div className="flex items-center gap-5">
-                                {subItem.icon && <subItem.icon />}
-                                <span className="text-xs">{subItem.title}</span>
-                              </div>
-                            </SidebarMenuButton>
-                          </Link>
-                        )}
-                        {!subItem.href && (
-                          <SidebarMenuButton>
-                            <div className="flex items-center gap-5">
-                              {subItem.icon && <subItem.icon />}
-                              <span className="text-xs">{subItem.title}</span>
-                            </div>
-                          </SidebarMenuButton>
-                        )}
-                      </SidebarMenuItem>
-                    ))}
-                  </SidebarMenuSub>
-                )}
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
+                  </SidebarMenuItem>
+                )
+              })}
+            </SidebarMenu>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
-      <SidebarSeparator className="max-w-full" />
-      <SidebarFooter></SidebarFooter>
+
+      <SidebarFooter className="p-3 group-data-[collapsible=icon]:hidden">
+        <div className="rounded-xl bg-secondary/70 p-3 text-xs text-secondary-foreground">
+          <p className="font-heading text-sm font-semibold">Every piece, hand-made.</p>
+          <p className="mt-1 text-muted-foreground">
+            Keep stock honest — customers see it live.
+          </p>
+          <a
+            href="https://mekoko.onrender.com/swagger/index.html"
+            target="_blank"
+            rel="noreferrer"
+            className="mt-2 inline-flex items-center gap-1 font-medium text-primary hover:underline"
+          >
+            API docs <LucideExternalLink className="size-3" />
+          </a>
+        </div>
+      </SidebarFooter>
+      <SidebarRail />
     </Sidebar>
   )
 }
