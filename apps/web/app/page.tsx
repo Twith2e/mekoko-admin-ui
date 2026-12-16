@@ -1,13 +1,15 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import Image from "next/image"
 import { useForm } from "react-hook-form"
 import { useRouter } from "next/navigation"
-import { api, setAccessToken } from "@/lib/api"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
-
-import { LoginResponse } from "@/lib/types"
+import { LucideLoader2 } from "lucide-react"
+import { useAuth } from "@/lib/auth-context"
+import { errorMessage } from "@/lib/api"
+import { Field, PasswordInput } from "@/components/ui-kit"
 
 type LoginForm = {
   email: string
@@ -16,6 +18,7 @@ type LoginForm = {
 
 export default function LoginPage() {
   const router = useRouter()
+  const { login, accessToken, isReady } = useAuth()
   const [serverError, setServerError] = useState<string | null>(null)
 
   const {
@@ -24,91 +27,145 @@ export default function LoginPage() {
     formState: { errors, isSubmitting },
   } = useForm<LoginForm>()
 
+  useEffect(() => {
+    if (isReady && accessToken) router.replace("/dashboard")
+  }, [isReady, accessToken, router])
+
   const onSubmit = async (form: LoginForm) => {
     setServerError(null)
-
     try {
-      const response = await api.post<LoginResponse>("/auth/login", {
-        email: form.email,
-        password: form.password,
-      })
-
-      setAccessToken(response.data.data.access_token)
+      await login(form.email, form.password)
       router.push("/dashboard")
-    } catch (error: unknown) {
-      if (error && typeof error === "object" && "response" in error) {
-        const axiosError = error as {
-          response?: { data?: { message?: string } }
-        }
-        setServerError(
-          axiosError.response?.data?.message ?? "Invalid email or password"
-        )
-      } else {
-        setServerError("An unexpected error occurred")
-      }
+    } catch (error) {
+      setServerError(errorMessage(error, "Invalid email or password"))
     }
   }
 
   return (
-    <div className="flex min-h-svh items-center justify-center p-4">
-      <div className="w-full max-w-sm rounded-lg border bg-background p-6 shadow-sm">
-        <h1 className="mb-6 text-center text-xl font-semibold">Sign in</h1>
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <label htmlFor="email" className="text-sm font-medium">
-              Email
-            </label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="admin@example.com"
-              {...register("email", {
-                required: "Email is required",
-                pattern: {
-                  value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                  message: "Invalid email address",
-                },
-              })}
+    <div className="grid min-h-svh lg:grid-cols-[1.05fr_1fr]">
+      {/* Brand panel */}
+      <aside className="relative hidden overflow-hidden bg-primary text-primary-foreground lg:flex lg:flex-col lg:justify-between lg:p-12">
+        <YarnPattern />
+        <div className="relative flex items-center gap-3">
+          <Image
+            src="/logo.png"
+            alt=""
+            width={44}
+            height={44}
+            className="size-11 rounded-full bg-primary-foreground object-cover"
+          />
+          <span className="font-heading text-2xl font-semibold">Mekoko</span>
+        </div>
+        <div className="relative max-w-md">
+          <p className="text-xs font-semibold tracking-[0.18em] text-primary-foreground/70 uppercase">
+            Studio admin
+          </p>
+          <h1 className="mt-3 font-heading text-5xl leading-[1.05] font-semibold">
+            Every bag starts with a single loop.
+          </h1>
+          <p className="mt-4 text-primary-foreground/80">
+            Track orders from stitching to doorstep, keep stock honest, and see what
+            customers love most.
+          </p>
+        </div>
+        <p className="relative text-sm text-primary-foreground/60">
+          © {new Date().getFullYear()} Mekoko · Handmade crochet
+        </p>
+      </aside>
+
+      {/* Form */}
+      <main className="flex items-center justify-center p-6 sm:p-10">
+        <div className="w-full max-w-sm">
+          <div className="mb-8 flex items-center gap-3 lg:hidden">
+            <Image
+              src="/logo.png"
+              alt=""
+              width={40}
+              height={40}
+              className="size-10 rounded-full object-cover"
             />
-            {errors.email && (
-              <p className="text-xs text-destructive">{errors.email.message}</p>
-            )}
+            <span className="font-heading text-xl font-semibold">Mekoko</span>
           </div>
 
-          <div className="flex flex-col gap-2">
-            <label htmlFor="password" className="text-sm font-medium">
-              Password
-            </label>
-            <Input
-              id="password"
-              type="password"
-              placeholder="••••••••"
-              {...register("password", {
-                required: "Password is required",
-                minLength: {
-                  value: 6,
-                  message: "Password must be at least 6 characters",
-                },
-              })}
-            />
-            {errors.password && (
-              <p className="text-xs text-destructive">
-                {errors.password.message}
+          <h2 className="text-3xl font-semibold">Welcome back</h2>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            Sign in to manage the shop.
+          </p>
+
+          <form onSubmit={handleSubmit(onSubmit)} className="mt-8 grid gap-5" noValidate>
+            <Field label="Email" htmlFor="email" error={errors.email?.message}>
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@mekoko.ng"
+                className="h-11 bg-card"
+                aria-invalid={Boolean(errors.email)}
+                {...register("email", {
+                  required: "Email is required",
+                  pattern: {
+                    value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                    message: "Enter a valid email address",
+                  },
+                })}
+              />
+            </Field>
+
+            <Field label="Password" htmlFor="password" error={errors.password?.message}>
+              <PasswordInput
+                id="password"
+                autoComplete="current-password"
+                placeholder="••••••••"
+                className="h-11"
+                aria-invalid={Boolean(errors.password)}
+                {...register("password", {
+                  required: "Password is required",
+                  minLength: { value: 6, message: "At least 6 characters" },
+                })}
+              />
+            </Field>
+
+            {serverError && (
+              <p
+                role="alert"
+                className="rounded-lg bg-tone-danger-bg px-3 py-2.5 text-sm text-tone-danger"
+              >
+                {serverError}
               </p>
             )}
-          </div>
 
-          {serverError && (
-            <p className="text-center text-sm text-destructive">
-              {serverError}
-            </p>
-          )}
-
-          <Button type="submit" className="w-full" disabled={isSubmitting}>
-            {isSubmitting ? "Signing in…" : "Sign in"}
-          </Button>
-        </form>
-      </div>
+            <Button type="submit" className="h-11 w-full text-[0.95rem]" disabled={isSubmitting}>
+              {isSubmitting && <LucideLoader2 className="animate-spin" />}
+              {isSubmitting ? "Signing in…" : "Sign in"}
+            </Button>
+          </form>
+        </div>
+      </main>
     </div>
+  )
+}
+
+/** Decorative crochet-like rings for the brand panel. */
+function YarnPattern() {
+  return (
+    <svg
+      aria-hidden
+      className="absolute -right-32 -bottom-40 size-[640px] text-primary-foreground/10"
+      viewBox="0 0 200 200"
+      fill="none"
+    >
+      {Array.from({ length: 9 }).map((_, i) => (
+        <circle
+          key={i}
+          cx="100"
+          cy="100"
+          r={14 + i * 10}
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeDasharray="5 4"
+          strokeLinecap="round"
+        />
+      ))}
+    </svg>
   )
 }
