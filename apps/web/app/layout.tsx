@@ -1,4 +1,5 @@
-import { Be_Vietnam_Pro, Plus_Jakarta_Sans } from "next/font/google"
+import type { Metadata } from "next"
+import { Fraunces, Plus_Jakarta_Sans } from "next/font/google"
 
 import "@workspace/ui/globals.css"
 import { cn } from "@workspace/ui/lib/utils"
@@ -9,11 +10,16 @@ const jakarta = Plus_Jakarta_Sans({
   variable: "--font-sans",
 })
 
-const vietnam = Be_Vietnam_Pro({
+const fraunces = Fraunces({
   subsets: ["latin"],
-  variable: "--font-vietnam",
-  weight: "400",
+  variable: "--font-serif",
+  axes: ["SOFT", "opsz"],
 })
+
+export const metadata: Metadata = {
+  title: { default: "Mekoko Admin", template: "%s · Mekoko Admin" },
+  description: "Manage Mekoko's handmade crochet shop",
+}
 
 export default function RootLayout({
   children,
@@ -24,12 +30,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn(
-        "antialiased",
-        jakarta.variable,
-        vietnam.variable,
-        "font-sans"
-      )}
+      className={cn("antialiased", jakarta.variable, fraunces.variable, "font-sans")}
     >
       <body>
         <Providers>{children}</Providers>
