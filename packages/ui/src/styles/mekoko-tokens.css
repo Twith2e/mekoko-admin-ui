@@ -1,0 +1,153 @@
+/*
+ * Mekoko design tokens — colours only.
+ *
+ * This file is shared by two repos and must stay IDENTICAL in both:
+ *   mekoko-admin-ui  → packages/ui/src/styles/mekoko-tokens.css
+ *   mekoko-ui        → app/mekoko-tokens.css
+ * Change it in one, copy it to the other. Rules for using it: DESIGN.md.
+ *
+ * Import it right after `@import "tailwindcss";`.
+ * It deliberately defines no fonts, radii or base styles, so it can't
+ * change an app's layout just by being imported.
+ */
+
+/* ---------- Core: semantic tokens (UI chrome, forms, text) ---------- */
+
+:root {
+  --background: #faf6f1; /* linen */
+  --foreground: #2b211d;
+  --card: #ffffff;
+  --card-foreground: #2b211d;
+  --popover: #ffffff;
+  --popover-foreground: #2b211d;
+  --primary: #865046; /* clay — buttons, links, active states */
+  --primary-foreground: #fff8f4;
+  --secondary: #f3e9e2;
+  --secondary-foreground: #5a3a33;
+  --muted: #f4ede7;
+  --muted-foreground: #7a6760;
+  --accent: #f6e8e0;
+  --accent-foreground: #5a3a33;
+  --destructive: #b3261e;
+  --border: #eadfd6;
+  --input: #e2d3c8;
+  --ring: #b07a6e;
+  --chart-1: #865046;
+  --chart-2: #c98b6b;
+  --chart-3: #7d9b7a;
+  --chart-4: #d2a85c;
+  --chart-5: #6f7fa0;
+
+  /* Status tones: text colour + soft background. Always pair with an icon or label. */
+  --tone-success: #3f6b47;
+  --tone-success-bg: #e6f0e4;
+  --tone-warning: #8a5a0b;
+  --tone-warning-bg: #f8ebcf;
+  --tone-info: #3f5683;
+  --tone-info-bg: #e5eaf5;
+  --tone-violet: #63458a;
+  --tone-violet-bg: #efe7f7;
+  --tone-danger: #a3251d;
+  --tone-danger-bg: #fbe4e1;
+  --tone-neutral: #6b5f5a;
+  --tone-neutral-bg: #efe9e5;
+}
+
+.dark {
+  --background: #1c1614;
+  --foreground: #f4ebe5;
+  --card: #251d1a;
+  --card-foreground: #f4ebe5;
+  --popover: #2a211d;
+  --popover-foreground: #f4ebe5;
+  --primary: #e0a596;
+  --primary-foreground: #2b1a16;
+  --secondary: #332824;
+  --secondary-foreground: #f0dfd7;
+  --muted: #2e2522;
+  --muted-foreground: #b3a29b;
+  --accent: #3a2d29;
+  --accent-foreground: #f4ebe5;
+  --destructive: #f08a80;
+  --border: #3a2f2b;
+  --input: #463a35;
+  --ring: #c28a7d;
+  --chart-1: #e0a596;
+  --chart-2: #d9a07f;
+  --chart-3: #9dbb99;
+  --chart-4: #e2bf7a;
+  --chart-5: #9aa9c8;
+
+  --tone-success: #a8d1a8;
+  --tone-success-bg: #24332580;
+  --tone-warning: #f0c879;
+  --tone-warning-bg: #3a2e1580;
+  --tone-info: #a9bce6;
+  --tone-info-bg: #232c4080;
+  --tone-violet: #cdb3ee;
+  --tone-violet-bg: #30244080;
+  --tone-danger: #f4a39b;
+  --tone-danger-bg: #40201d80;
+  --tone-neutral: #c9bbb5;
+  --tone-neutral-bg: #2f272480;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-tone-success: var(--tone-success);
+  --color-tone-success-bg: var(--tone-success-bg);
+  --color-tone-warning: var(--tone-warning);
+  --color-tone-warning-bg: var(--tone-warning-bg);
+  --color-tone-info: var(--tone-info);
+  --color-tone-info-bg: var(--tone-info-bg);
+  --color-tone-violet: var(--tone-violet);
+  --color-tone-violet-bg: var(--tone-violet-bg);
+  --color-tone-danger: var(--tone-danger);
+  --color-tone-danger-bg: var(--tone-danger-bg);
+  --color-tone-neutral: var(--tone-neutral);
+  --color-tone-neutral-bg: var(--tone-neutral-bg);
+}
+
+/* ---------- Editorial palette (storefront & landing; sparing in admin) ----------
+ * Fixed colours that don't flip in dark mode. For section backgrounds,
+ * illustrations, product-colour moods and campaign moments — never for
+ * status, and never as the only carrier of meaning.
+ */
+@theme {
+  --color-linen: #faf6f1; /* = background */
+  --color-cream: #fff8f5;
+  --color-parchment: #f2ebe0;
+  --color-sand: #e8d5c4;
+  --color-peach: #ffdbcf;
+  --color-petal: #ffdad9;
+  --color-blush: #e8bba8;
+  --color-terracotta: #c9715a;
+  --color-clay: #865046; /* = primary */
+  --color-rust: #974323;
+  --color-sage: #7b9e87;
+  --color-plum: #43325a; /* logo ink */
+  --color-espresso: #55433c;
+  --color-cocoa: #2d1607;
+}

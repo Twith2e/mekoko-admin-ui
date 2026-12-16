@@ -39,9 +39,10 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" variant="sidebar">
       <SidebarHeader className="px-3 pt-5 pb-4 group-data-[collapsible=icon]:px-2">
         <Link href="/dashboard" className="flex items-center gap-3">
-          <BrandMark priority className="group-data-[collapsible=icon]:size-8" />
-          <div className="grid gap-0.5 leading-tight group-data-[collapsible=icon]:hidden">
-            <BrandWordmark className="h-6" />
+          {/* Collapsed rail only has room for the round mark; expanded shows the full logo */}
+          <BrandMark priority className="hidden size-8 group-data-[collapsible=icon]:block" />
+          <div className="grid gap-1 leading-tight group-data-[collapsible=icon]:hidden">
+            <BrandWordmark className="h-8" />
             <span className="text-xs text-muted-foreground">Handmade crochet · Admin</span>
           </div>
         </Link>
